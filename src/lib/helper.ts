@@ -14,15 +14,16 @@ export const setupGracefulShutdown = (server: Server) => {
         process.exit(1);
       }
     });
-    server.on('error', (err) => {
-      console.error('Server error:', err);
-      process.exit(1);
-    });
     setTimeout(() => {                        // safety net: force-exit if drain hangs
       console.error('Forced shutdown after timeout');
       process.exit(1);
     }, 10_000).unref();
   };
+
+  server.on('error', (err) => {
+    console.error('Server error:', err);
+    process.exit(1);
+  });
 
   ['SIGTERM', 'SIGINT'].forEach((sig) => process.on(sig, () => shutdown(sig)));
 }
