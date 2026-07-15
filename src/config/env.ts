@@ -1,6 +1,21 @@
 import 'dotenv/config';
+import { join } from 'node:path';
+import { toBoolean, toNumber } from '../lib/utils';
 
 export const env = {
   nodeEnv: process.env.NODE_ENV,
   port: process.env.PORT || 3000,
+  database: {
+    type: process.env.TYPEORM_TYPE as any || 'postgres',
+    url: process.env.TYPEORM_URL,
+    synchronize: toBoolean(process.env.TYPEORM_SYNCHRONIZE, false),
+    poolSize: toNumber(process.env.TYPEORM_POOL_MAX, 10),
+    extra: {
+      min: toNumber(process.env.TYPEORM_POOL_MIN, 2),
+      idleTimeoutMillis: toNumber(process.env.TYPEORM_IDLE_TIMEOUT, 30000),
+      connectionTimeoutMillis: toNumber(process.env.TYPEORM_CONNECTION_TIMEOUT, 2000)
+    },
+    entities: [join(__dirname, '../entities/*.ts')],
+    migrations: [join(__dirname, '../migrations/*.ts')],
+  }
 };
