@@ -1,13 +1,21 @@
-const js = require('@eslint/js');
-const tseslint = require('typescript-eslint');
+const js = require("@eslint/js");
+const tseslint = require("typescript-eslint");
 
 module.exports = tseslint.config(
-  { ignores: ['dist/', 'node_modules/', 'eslint.config.js'] },
+  { ignores: ["dist/", "node_modules/", "eslint.config.js"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
     rules: {
       // '@typescript-eslint/no-explicit-any': 'warn',
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
     },
   },
 );
