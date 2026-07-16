@@ -17,7 +17,7 @@ export const env = {
       idleTimeoutMillis: toNumber(process.env.TYPEORM_IDLE_TIMEOUT, 30000),
       connectionTimeoutMillis: toNumber(process.env.TYPEORM_CONNECTION_TIMEOUT, 2000)
     },
-    entities: [join(__dirname, '../entities/**/*{.js,.ts}')],
+    entities: [join(__dirname, '../apis/entities/**/*{.js,.ts}')],
     migrations: [join(__dirname, '../db/migrations/**/*{.js,.ts}')],
   } as DataSourceOptions,
 };
