@@ -1,5 +1,5 @@
 import express, { type Express } from 'express';
-import routes from './routes';
+import routes from './apis/routes';
 
 export const createApp = () => {
     const app: Express = express();
