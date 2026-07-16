@@ -3,4 +3,5 @@ export {
   createSubmission,
   getSubmissionById,
   updateSubmissionStatus,
+  searchSubmissions,
 } from "./submission.controller";

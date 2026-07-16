@@ -1,8 +1,9 @@
 import { Router } from "express";
-import { 
-    createSubmission,   
-    getSubmissionById,
-    updateSubmissionStatus 
+import {
+  createSubmission,
+  getSubmissionById,
+  updateSubmissionStatus,
+  searchSubmissions,
 } from "../controllers";
 import { validateBody } from "../middlewares/validate-body";
 import { CreateSubmissionDto } from "../dtos/create-submission.dto";
@@ -23,4 +24,5 @@ router.patch(
   validateBody(UpdateStatusDto),
   updateSubmissionStatus,
 );
+router.get("/search", searchSubmissions);
 export default router;
