@@ -1,15 +1,12 @@
-import express, { type Express, type Request, type Response } from 'express';
+import express, { type Express } from 'express';
+import routes from './routes';
 
 export const createApp = () => {
     const app: Express = express();
 
     app.use(express.json());
 
-    app.get('/health', (req: Request, res: Response) => {
-        res.json({
-            status: 'ok',
-        });
-    });
+    app.use(routes);
 
     return app;
 };
