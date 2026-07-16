@@ -1,8 +1,9 @@
 import { QueryFailedError } from "typeorm";
 import { AppDataSource } from "../../config/dataSource";
-import { Submission } from "../entities/Submission";
+import { Submission, SubmissionStatus } from "../entities/Submission";
 import type { CreateSubmissionDto } from "../dtos/create-submission.dto";
-import { NotFound } from "../../lib/errors";
+import { Conflict, NotFound } from "../../lib/errors";
+import { StatusAudit } from "../entities/StatusAudit";
 
 const PG_UNIQUE_VIOLATION = "23505";
 
@@ -40,4 +41,46 @@ export const getById = async (id: string): Promise<Submission> => {
   const submission = await repo.findOneBy({ id });
   if (!submission) throw NotFound("submission not found");
   return submission;
+};
+
+export const changeStatus = async (params: {
+  id: string;
+  newStatus: SubmissionStatus;
+  expectedVersion: number;
+  changedBy: string;
+}): Promise<Submission> => {
+  const { id, newStatus, expectedVersion, changedBy } = params;
+
+  const queryRunner = AppDataSource.createQueryRunner();
+  await queryRunner.connect();
+  await queryRunner.startTransaction();
+
+  try {
+    const current = await queryRunner.manager.findOneBy(Submission, { id });
+    if (!current) throw NotFound('submission not found');
+
+    const result = await queryRunner.manager.update(
+      Submission,
+      { id, version: expectedVersion },
+      { status: newStatus, version: () => 'version + 1' },
+    );
+    if (result.affected === 0) {
+      throw Conflict('submission was modified by someone else');
+    }
+
+    await queryRunner.manager.insert(StatusAudit, {
+      submissionId: id,
+      oldStatus: current.status,
+      newStatus,
+      changedBy,
+    });
+
+    await queryRunner.commitTransaction();
+    return await AppDataSource.getRepository(Submission).findOneByOrFail({ id });
+  } catch (err) {
+    await queryRunner.rollbackTransaction();
+    throw err;
+  } finally {
+    await queryRunner.release();      // return the connection to the pool
+  }
 };
