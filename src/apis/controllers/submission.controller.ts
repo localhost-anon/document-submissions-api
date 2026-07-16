@@ -7,9 +7,10 @@ export const createSubmission = async (req: Request, res: Response) => {
   const idempotencyKey = req.header('Idempotency-Key');
   if (!idempotencyKey) throw BadRequest('Idempotency-Key header is required');
 
-  const { submission, replayed } = await submissionService.createSubmission(
+  const { submission, replayed } = await submissionService.create(
     req.body as CreateSubmissionDto,
     idempotencyKey,
   );
+  
   res.status(replayed ? 200 : 201).json(submission);
 };
