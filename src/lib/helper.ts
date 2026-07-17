@@ -1,27 +1,28 @@
 import { Server } from "node:http";
 import { AppDataSource } from "../config/dataSource";
+import { logger } from "./logger";
 
 export const setupGracefulShutdown = (server: Server) => {
   const shutdown = async (signal: string) => {
-    console.log(`${signal} received, shutting down gracefully...`);
+    logger.info(`${signal} received, shutting down gracefully...`);
     server.close(async () => {              // stop taking new connections, let in-flight finish
       try {
         await AppDataSource.destroy();       // close the pool (reverse of startup)
-        console.log('Shutdown complete');
+        logger.info('Shutdown complete');
         process.exit(0);
       } catch (err) {
-        console.error('Error during shutdown:', err);
+        logger.error({ err }, 'error during shutdown');
         process.exit(1);
       }
     });
     setTimeout(() => {                        // safety net: force-exit if drain hangs
-      console.error('Forced shutdown after timeout');
+      logger.error('Forced shutdown after timeout');
       process.exit(1);
     }, 10_000).unref();
   };
 
   server.on('error', (err) => {
-    console.error('Server error:', err);
+    logger.error({ err }, 'server error');
     process.exit(1);
   });
 

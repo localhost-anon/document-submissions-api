@@ -3,22 +3,23 @@ import { createApp } from './app';
 import { env } from './config/env';
 import { AppDataSource } from './config/dataSource';
 import { setupGracefulShutdown } from './lib/helper';
+import { logger } from './lib/logger';
 
 async function bootstrap() {
     await AppDataSource.initialize();
-    console.log('Database connection established');
+    logger.info('Database connection established');
 
     const app = createApp();
     const server = app.listen(env.port, () => {
-        console.log(`Server is running on port ${env.port}`);
+        logger.info(`Server is running on port ${env.port}`);
     });
 
     process.on('unhandledRejection', (reason) => {
-        console.error('Unhandled promise rejection:', reason);
+        logger.error({ reason }, 'unhandled promise rejection');
     });
 
-    process.on('uncaughtException', (reason) => {
-        console.error('Uncaught exception:', reason);
+    process.on('uncaughtException', (err) => {
+        logger.fatal({ err }, 'uncaught exception');
         process.exit(1);
     });
 
@@ -27,6 +28,6 @@ async function bootstrap() {
 }
 
 bootstrap().catch((error) => {
-    console.error('Error during bootstrap:', error);
+    logger.fatal({ err: error }, 'error during bootstrap');
     process.exit(1);
 });

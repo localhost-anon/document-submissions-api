@@ -6,6 +6,7 @@ import { Conflict, NotFound } from "../../lib/errors";
 import { StatusAudit } from "../entities/StatusAudit";
 import { encodeCursor, type Cursor } from "../../lib/cursor";
 import { notificationHub } from "../../lib/notification-hub";
+import { getLogger } from "../../lib/request-context";
 
 const PG_UNIQUE_VIOLATION = "23505";
 
@@ -14,10 +15,12 @@ export const create = async (
   idempotencyKey: string,
 ) => {
   const repo = AppDataSource.getRepository(Submission);
+  const logger = getLogger();
 
   try {
     const entity = repo.create({ ...dto, idempotencyKey });
     const submission = await repo.save(entity);
+    logger.info({ idempotencyKey, submissionId: submission.id }, "submission created");
     return {
       submission,
       replayed: false,
@@ -29,6 +32,7 @@ export const create = async (
     ) {
       // Same Idempotency-Key already used so returning the original instead of creating duplicate copy
       const submission = await repo.findOneByOrFail({ idempotencyKey });
+      logger.info({ idempotencyKey, submissionId: submission.id }, "idempotent replay");
       return {
         submission,
         replayed: true,

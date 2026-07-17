@@ -1,19 +1,26 @@
 import type { NextFunction, Request, Response } from "express";
 import { AppError } from "../../lib/errors";
+import { getLogger } from "../../lib/request-context";
 
 export const errorHandler = (
   err: unknown,
   _req: Request,
   res: Response,
-  _next: NextFunction, // required: Express checks fn.length === 4
+  _next: NextFunction,
 ) => {
-  console.log("Error Handler Invoked");
+  const logger = getLogger();
+
   if (err instanceof AppError) {
+    logger.warn(
+      { code: err.code, status: err.status, message: err.message },
+      "handled error",
+    );
     return res
       .status(err.status)
       .json({ error: { code: err.code, message: err.message } });
   }
-  console.error(err);
+
+  logger.error({ err }, "unhandled error");
   return res
     .status(500)
     .json({ error: { code: "internal", message: "internal server error" } });
