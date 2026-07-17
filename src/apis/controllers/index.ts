@@ -5,3 +5,4 @@ export {
   updateSubmissionStatus,
   searchSubmissions,
 } from "./submission.controller";
+export { subscribeToEvents } from "./events.controller";

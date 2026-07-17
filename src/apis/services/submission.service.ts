@@ -5,6 +5,7 @@ import type { CreateSubmissionDto } from "../dtos/create-submission.dto";
 import { Conflict, NotFound } from "../../lib/errors";
 import { StatusAudit } from "../entities/StatusAudit";
 import { encodeCursor, type Cursor } from "../../lib/cursor";
+import { notificationHub } from "../../lib/notification-hub";
 
 const PG_UNIQUE_VIOLATION = "23505";
 
@@ -77,9 +78,21 @@ export const changeStatus = async (params: {
     });
 
     await queryRunner.commitTransaction();
-    return await AppDataSource.getRepository(Submission).findOneByOrFail({
-      id,
+
+    const updated = await AppDataSource.getRepository(Submission).findOneByOrFail(
+      { id },
+    );
+
+    notificationHub.broadcast("status.changed", {
+      id: updated.id,
+      oldStatus: current.status,
+      newStatus: updated.status,
+      version: updated.version,
+      changedBy,
+      at: new Date().toISOString(),
     });
+
+    return updated;
   } catch (err) {
     await queryRunner.rollbackTransaction();
     throw err;
