@@ -1,10 +1,12 @@
 import { Server } from "node:http";
 import { AppDataSource } from "../config/dataSource";
 import { logger } from "./logger";
+import { notificationHub } from "./notification-hub";
 
 export const setupGracefulShutdown = (server: Server) => {
   const shutdown = async (signal: string) => {
     logger.info(`${signal} received, shutting down gracefully...`);
+    notificationHub.closeAll();
     server.close(async () => {              // stop taking new connections, let in-flight finish
       try {
         await AppDataSource.destroy();       // close the pool (reverse of startup)

@@ -34,7 +34,7 @@ export class Submission {
   @Column({ type: 'int', default: 1 })
   version!: number;
   
-  @Column({ type: 'text', name: 'idempotency_key', unique: true, nullable: true })
+  @Column({ type: 'text', name: 'idempotency_key', unique: true, nullable: true, select: false })
   idempotencyKey!: string | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })

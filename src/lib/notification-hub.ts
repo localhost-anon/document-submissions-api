@@ -17,6 +17,13 @@ class NotificationHub {
     }
   }
 
+  closeAll(): void {
+    for (const client of this.clients) {
+      client.end();
+    }
+    this.clients.clear();
+  }
+
   get size(): number {
     return this.clients.size;
   }

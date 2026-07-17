@@ -20,6 +20,16 @@ export const errorHandler = (
       .json({ error: { code: err.code, message: err.message } });
   }
 
+  if (
+    err instanceof SyntaxError &&
+    (err as { type?: string }).type === "entity.parse.failed"
+  ) {
+    logger.warn({ message: err.message }, "malformed request body");
+    return res
+      .status(400)
+      .json({ error: { code: "bad_request", message: "malformed JSON body" } });
+  }
+
   logger.error({ err }, "unhandled error");
   return res
     .status(500)
