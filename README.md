@@ -185,6 +185,19 @@ All database access goes through TypeORM with parameterized queries; no user inp
 
 ## Testing
 
-Endpoints have been verified manually against a running instance for the core behaviours: idempotent create (same key returns the original, no duplicate row), the concurrency conflict (stale `version` returns `409`), the transactional status-and-audit change (one audit row per change, rolled back together on failure), and injection-safe search. Example requests for each are in the API section above.
+These are **real integration tests** — they run the actual Express app and a **real PostgreSQL database**, with **no mocks, stubs, or in-memory fakes**. This is deliberate: the four behaviours below are all database-level guarantees (unique constraints, transactions, row locking, parameterized SQL) that can only be proven honestly against a real Postgres.
 
-Automated tests for these four behaviours (using Jest and supertest against a test database) are the next planned addition.
+Automated tests (Jest + supertest) cover the four most important behaviours:
+
+- **Idempotent create** — the same `Idempotency-Key` returns the original record and creates no duplicate row.
+- **Concurrency conflict** — two concurrent status changes at the same version resolve to one `200` and one `409`.
+- **Transactional status and audit** — a successful change writes exactly one audit row; a conflicting change writes none and leaves the status unchanged (the two are committed or rolled back together).
+- **Injection-safe search** — a malicious `q` returns normally and the table is intact.
+
+Run them with:
+
+```bash
+npm test
+```
+
+The tests exercise the real HTTP and database stack (these guarantees can only be verified against a real Postgres, not mocks). They are self-scoped — each test uses unique keys and categories and asserts only on the records it creates — so they run non-destructively against the configured database. A dedicated test database is recommended; point `TYPEORM_URL` at it before running.
