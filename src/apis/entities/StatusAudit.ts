@@ -20,6 +20,6 @@ export class StatusAudit {
   @Column({ type: 'text', name: 'changed_by' })
   changedBy!: string;
 
-  @CreateDateColumn({ name: 'changed_at', type: 'timestamptz' })
+  @CreateDateColumn({ name: 'changed_at', type: 'timestamptz', precision: 3 })
   changedAt!: Date;
 }
