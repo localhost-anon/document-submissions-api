@@ -1,4 +1,4 @@
-export { getHealth } from "./health.controller";
+export { getHealth, getReadiness } from "./health.controller";
 export {
   createSubmission,
   getSubmissionById,
